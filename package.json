@@ -1,7 +1,7 @@
 {
   "name": "css-test-store",
-  "version": "0.1.0",
-  "description": "Visual behavior assertion recipes for CSS/UI testing",
+  "version": "0.2.0",
+  "description": "Generative CSS test store — NLP to visual behavior assertions",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -13,18 +13,36 @@
     "./playwright": {
       "import": "./dist/adapters/playwright.js",
       "types": "./dist/adapters/playwright.d.ts"
+    },
+    "./composer": {
+      "import": "./dist/composer/index.js",
+      "types": "./dist/composer/index.d.ts"
     }
+  },
+  "bin": {
+    "css-test": "./dist/cli.js"
   },
   "scripts": {
     "dev": "python3 -m http.server 5173 --bind 127.0.0.1",
     "test": "vitest run",
     "test:watch": "vitest",
     "build": "tsc",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "cli": "tsx src/cli.ts"
   },
+  "keywords": [
+    "css",
+    "testing",
+    "visual-regression",
+    "nlp",
+    "playwright",
+    "vitest",
+    "generative"
+  ],
   "devDependencies": {
     "@playwright/test": "^1.48.0",
     "jsdom": "^25.0.0",
+    "tsx": "^4.23.13",
     "typescript": "^5.6.0",
     "vitest": "^2.1.0"
   }

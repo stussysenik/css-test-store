@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSS Test Store — Visual Behavior Assertions</title>
+  <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.42/bundled/lenis.min.js"></script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0a0b;
+      --surface: #141416;
+      --line: #2a2a2e;
+      --text: #e8e8ec;
+      --muted: #6b6b73;
+      --accent: #ff3d3d;
+      --accent-dim: rgba(255, 61, 61, 0.15);
+      --green: #34d399;
+      --yellow: #fbbf24;
+    }
+
+    html { scroll-behavior: auto; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── Navigation ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.25rem 2.5rem;
+      background: rgba(10, 10, 11, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    nav .logo {
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    nav .logo span { color: var(--accent); }
+
+    nav ul { display: flex; gap: 2rem; list-style: none; }
+    nav ul a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      transition: color 0.2s;
+    }
+    nav ul a:hover { color: var(--text); }
+
+    /* ── Sections ── */
+    section {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6rem 2.5rem;
+      position: relative;
+    }
+
+    .inner { max-width: 960px; width: 100%; }
+
+    /* ── Hero ── */
+    #hero { text-align: center; }
+
+    #hero h1 {
+      font-size: clamp(2.5rem, 7vw, 5rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      margin-bottom: 1.5rem;
+    }
+
+    #hero h1 .accent { color: var(--accent); }
+
+    #hero p {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 520px;
+      margin: 0 auto 2.5rem;
+    }
+
+    .code-block {
+      display: inline-block;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 1rem 1.5rem;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+
+    .code-block .kw { color: var(--accent); }
+    .code-block .fn { color: var(--yellow); }
+    .code-block .str { color: var(--green); }
+    .code-block .arg { color: var(--text); }
+
+    /* ── Recipe Cards ── */
+    #recipes { flex-direction: column; }
+
+    #recipes h2 {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      margin-bottom: 3rem;
+      text-align: center;
+    }
+
+    .recipe-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .recipe-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1.75rem;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .recipe-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .recipe-card .icon {
+      width: 40px; height: 40px;
+      border-radius: 8px;
+      background: var(--accent-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .recipe-card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .recipe-card p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .recipe-card .tag {
+      display: inline-block;
+      margin-top: 1rem;
+      font-family: 'SF Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--accent);
+      background: var(--accent-dim);
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+    }
+
+    /* ── Live Demo ── */
+    #demo { flex-direction: column; }
+
+    #demo h2 {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.5rem;
+      text-align: center;
+    }
+
+    #demo > .inner > p {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 3rem;
+    }
+
+    .demo-stage {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 3rem;
+      min-height: 320px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .demo-element {
+      position: absolute;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .demo-element.base {
+      width: 200px; height: 80px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--line);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .demo-element.overlay {
+      width: 140px; height: 50px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent);
+      top: calc(50% - 10px); left: calc(50% + 20px);
+    }
+
+    .demo-result {
+      margin-top: 1.5rem;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .result-badge {
+      font-family: 'SF Mono', monospace;
+      font-size: 0.75rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 6px;
+      border: 1px solid;
+    }
+
+    .result-badge.pass {
+      color: var(--green);
+      border-color: rgba(52, 211, 153, 0.3);
+      background: rgba(52, 211, 153, 0.08);
+    }
+
+    .result-badge.fail {
+      color: var(--accent);
+      border-color: rgba(255, 61, 61, 0.3);
+      background: var(--accent-dim);
+    }
+
+    .demo-controls {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+      justify-content: center;
+    }
+
+    .demo-btn {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--text);
+      padding: 0.6rem 1.2rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .demo-btn:hover { border-color: var(--accent); }
+    .demo-btn.active { background: var(--accent-dim); border-color: var(--accent); }
+
+    /* ── DX Section ── */
+    #dx { flex-direction: column; }
+
+    #dx h2 {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .dx-showcase {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .dx-code {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1.5rem;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.8rem;
+      line-height: 1.8;
+      overflow-x: auto;
+    }
+
+    .dx-code .cm { color: var(--muted); font-style: italic; }
+    .dx-code .kw { color: #c792ea; }
+    .dx-code .fn { color: #82aaff; }
+    .dx-code .str { color: #c3e88d; }
+    .dx-code .num { color: #f78c6c; }
+    .dx-code .arg { color: var(--text); }
+    .dx-code .op { color: var(--muted); }
+
+    .dx-features { display: flex; flex-direction: column; gap: 1rem; }
+
+    .dx-feature {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+    }
+
+    .dx-feature .check {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      font-size: 0.65rem;
+      color: var(--green);
+    }
+
+    .dx-feature h4 { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.15rem; }
+    .dx-feature p { font-size: 0.78rem; color: var(--muted); }
+
+    /* ── Integration ── */
+    #integration { flex-direction: column; text-align: center; }
+
+    #integration h2 {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.5rem;
+    }
+
+    #integration > .inner > p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .integration-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 2rem;
+      text-align: left;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .integration-card .target {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .integration-card .target .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .integration-card pre {
+      font-family: 'SF Mono', monospace;
+      font-size: 0.78rem;
+      line-height: 1.8;
+      color: var(--text);
+      overflow-x: auto;
+    }
+
+    /* ── Footer ── */
+    footer {
+      padding: 3rem 2.5rem;
+      text-align: center;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    /* ── Scroll indicator ── */
+    .scroll-hint {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.7rem;
+      color: var(--muted);
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(6px); }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.25rem; }
+      nav ul { display: none; }
+      section { padding: 5rem 1.25rem; }
+      .dx-showcase { grid-template-columns: 1fr; }
+      .demo-stage { padding: 1.5rem; min-height: 260px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav>
+    <div class="logo">css-test<span>.</span>store</div>
+    <ul>
+      <li><a href="#recipes">Recipes</a></li>
+      <li><a href="#demo">Demo</a></li>
+      <li><a href="#dx">DX</a></li>
+      <li><a href="#integration">Integration</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero -->
+  <section id="hero">
+    <div class="inner">
+      <h1>Assert <span class="accent">visual</span><br/>behavior, not just logic</h1>
+      <p>A gallery of CSS test recipes that verify overlap, color, truncation, stacking, and viewport visibility — with developer experience as the first ingredient.</p>
+      <div class="code-block">
+        <span class="kw">import</span> { <span class="fn">overlap</span>, <span class="fn">color</ } <span class="kw">from</span> <span class="str">'css-test-store'</span><br/>
+        <br/>
+        <span class="kw">const</span> result = <span class="fn">overlap</span>(<span class="arg">highlight</span>, <span class="arg">text</span>)<br/>
+        <span class="arg">expect</span>(result.pass).<span class="fn">toBe</span>(<span class="kw">true</span>)
+      </div>
+    </div>
+    <div class="scroll-hint">scroll ↓</div>
+  </section>
+
+  <!-- Recipes -->
+  <section id="recipes">
+    <div class="inner">
+      <h2>Recipe Gallery</h2>
+      <div class="recipe-grid">
+        <div class="recipe-card">
+          <div class="icon">⬡</div>
+          <h3>Overlap</h3>
+          <p>Detect if two elements' bounding rects intersect. Returns intersection coordinates and optional overlap percentage.</p>
+          <span class="tag">overlap(elA, elB)</span>
+        </div>
+        <div class="recipe-card">
+          <div class="icon">◉</div>
+          <h3>Color</h3>
+          <p>Read computed color and assert against expected value. Auto-normalizes hex, rgb, and hsl formats for comparison.</p>
+          <span class="tag">color(el, opts)</span>
+        </div>
+        <div class="recipe-card">
+          <div class="icon">…</div>
+          <h3>Truncation</h3>
+          <p>Verify text is visually truncated with ellipsis. Checks CSS properties and measures content overflow.</p>
+          <span class="tag">truncation(el)</span>
+        </div>
+        <div class="recipe-card">
+          <div class="icon">▤</div>
+          <h3>Stacking</h3>
+          <p>Assert z-index ordering between two elements. Confirms which element renders above the other.</p>
+          <span class="tag">stacking(elA, elB)</span>
+        </div>
+        <div class="recipe-card">
+          <div class="icon">◻</div>
+          <h3>Viewport</h3>
+          <p>Determine if an element is fully, partially, or not visible within the current viewport bounds.</p>
+          <span class="tag">viewport(el)</span>
+        </div>
+        <div class="recipe-card">
+          <div class="icon">⛓</div>
+          <h3>Composable</h3>
+          <p>Chain recipes together. Assert overlap AND color on the same element pair in a single expression.</p>
+          <span class="tag">overlap() + color()</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Demo -->
+  <section id="demo">
+    <div class="inner">
+      <h2>Live Recipe Demo</h2>
+      <p>Watch the overlap recipe assert itself in real time. Toggle the overlay to see pass/fail states.</p>
+      <div class="demo-stage" id="demoStage">
+        <div class="demo-element base" id="demoBase">base element</div>
+        <div class="demo-element overlay" id="demoOverlay">overlay</div>
+      </div>
+      <div class="demo-result" id="demoResult">
+        <span class="result-badge pass">overlap → true</span>
+        <span class="result-badge pass">intersection → 70×40px</span>
+        <span class="result-badge pass">percent → 20%</span>
+      </div>
+      <div class="demo-controls">
+        <button class="demo-btn active" data-state="overlap">Overlapping</button>
+        <button class="demo-btn" data-state="separate">Separated</button>
+        <button class="demo-btn" data-state="partial">Partial</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DX -->
+  <section id="dx">
+    <div class="inner">
+      <h2>Developer Experience</h2>
+      <div class="dx-showcase">
+        <div class="dx-code">
+<span class="cm">// Playwright integration</span>
+<span class="kw">import</span> { <span class="fn">cssTest</span> } <span class="kw">from</span> <span class="str">'css-test-store/playwright'</span><br/>
+<br/>
+<span class="kw">const</span> page = <span class="fn">cssTest</span>(page)<br/>
+<br/>
+<span class="kw">await</span> page.<span class="fn">goto</span>(<span class="str">'clean-writer.mxzou.com'</span>)<br/>
+<br/>
+<span class="kw">const</span> highlight = page.<span class="fn">locator</span>(<span class="str">'.red-mark'</span>)<br/>
+<span class="kw">const</span> text = page.<span class="fn">locator</span>(<span class="str">'.text-line'</span>)<br/>
+<br/>
+<span class="cm">// One assertion, full evidence</span>
+<span class="kw">await</span> page.<span class="fn">assertVisual</span>({<br/>
+&nbsp;&nbsp;<span class="fn">overlap</span>: [highlight, text],<br/>
+&nbsp;&nbsp;<span class="fn">color</span>: [highlight, { property: <span class="str">'bg'</span>, expected: <span class="str">'#ff0000'</span> }]<br/>
+})
+        </div>
+        <div class="dx-features">
+          <div class="dx-feature">
+            <div class="check">✓</div>
+            <div>
+              <h4>Framework-agnostic core</h4>
+              <p>Recipes work with DOM, Playwright, or jsdom. Adapters bridge the gap.</p>
+            </div>
+          </div>
+          <div class="dx-feature">
+            <div class="check">✓</div>
+            <div>
+              <h4>Structured results</h4>
+              <p>Every assertion returns pass/fail + evidence. No guessing why something failed.</p>
+            </div>
+          </div>
+          <div class="dx-feature">
+            <div class="check">✓</div>
+            <div>
+              <h4>Color normalization</h4>
+              <p>Hex, rgb, hsl — all normalized before comparison. Write expectations in any format.</p>
+            </div>
+          </div>
+          <div class="dx-feature">
+            <div class="check">✓</div>
+            <div>
+              <h4>Composable recipes</h4>
+              <p>Chain overlap + color + stacking on the same elements. One call, multiple assertions.</p>
+            </div>
+          </div>
+          <div class="dx-feature">
+            <div class="check">✓</div>
+            <div>
+              <h4>Zero boilerplate</h4>
+              <p>No setup, no config. Import a function, pass elements, get results.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Integration -->
+  <section id="integration">
+    <div class="inner">
+      <h2>Real-World Integration</h2>
+      <p>The red overlap feature on clean-writer.mxzou.com — locked down with a single test.</p>
+      <div class="integration-card">
+        <div class="target"><span class="dot"></span>clean-writer.mxzou.com — red highlight overlap</div>
+        <pre><span class="kw">import</span> { <span class="fn">test</span>, <span class="fn">expect</span> } <span class="kw">from</span> <span class="str">'@playwright/test'</span>
+<span class="kw">import</span> { <span class="fn">cssTest</span> } <span class="kw">from</span> <span class="str">'css-test-store/playwright'</span>
+
+<span class="fn">test</span>(<span class="str">'red highlight overlaps annotated text'</span>, <span class="kw">async</span> ({ page }) => {
+  <span class="kw">const</span> css = <span class="fn">cssTest</span>(page)
+  <span class="kw">await</span> page.<span class="fn">goto</span>(<span class="str">'https://clean-writer.mxzou.com'</span>)
+
+  <span class="kw">const</span> mark = page.<span class="fn">locator</span>(<span class="str">'.annotation-mark'</span>)
+  <span class="kw">const</span> line = page.<span class="fn">locator</span>(<span class="str">'.text-line:first-child'</span>)
+
+  <span class="kw">await</span> css.<span class="fn">assertVisual</span>(page, {
+    <span class="fn">overlap</span>: [mark, line],
+    <span class="fn">color</span>: [mark, { property: <span class="str">'background'</span>, expected: <span class="str">'#ff3d3d'</span> }]
+  })
+})</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    css-test.store — visual frontend system engineering
+  </footer>
+
+  <!-- Lenis Smooth Scroll + Interactions -->
+  <script>
+    // ── Lenis init ──
+    const lenis = new Lenis({
+      duration: 1.2,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      touchMultiplier: 1.5,
+    });
+
+    function raf(time) {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+
+    // ── Scroll-triggered nav highlight ──
+    const sections = document.querySelectorAll('section');
+    const navLinks = document.querySelectorAll('nav ul a');
+
+    lenis.on('scroll', ({ scroll }) => {
+      sections.forEach((sec, i) => {
+        const top = sec.offsetTop - 200;
+        const bottom = top + sec.offsetHeight;
+        if (scroll >= top && scroll < bottom) {
+          navLinks.forEach(l => l.style.color = '');
+          if (navLinks[i]) navLinks[i].style.color = 'var(--text)';
+        }
+      });
+    });
+
+    // ── Live demo interaction ──
+    const overlay = document.getElementById('demoOverlay');
+    const resultContainer = document.getElementById('demoResult');
+    const buttons = document.querySelectorAll('.demo-btn');
+
+    const states = {
+      overlap: {
+        overlayStyle: { top: 'calc(50% - 10px)', left: 'calc(50% + 20px)' },
+        badges: [
+          { text: 'overlap → true', pass: true },
+          { text: 'intersection → 70×40px', pass: true },
+          { text: 'percent → 20%', pass: true },
+        ]
+      },
+      separate: {
+        overlayStyle: { top: '10%', left: '80%' },
+        badges: [
+          { text: 'overlap → false', pass: false },
+          { text: 'intersection → null', pass: false },
+          { text: 'percent → 0%', pass: false },
+        ]
+      },
+      partial: {
+        overlayStyle: { top: 'calc(50% + 20px)', left: 'calc(50% + 80px)' },
+        badges: [
+          { text: 'overlap → true', pass: true },
+          { text: 'intersection → 30×20px', pass: true },
+          { text: 'percent → 8%', pass: true },
+        ]
+      }
+    };
+
+    function applyState(state) {
+      const s = states[state];
+      Object.assign(overlay.style, s.overlayStyle);
+      resultContainer.innerHTML = s.badges
+        .map(b => `<span class="result-badge ${b.pass ? 'pass' : 'fail'}">${b.text}</span>`)
+        .join('');
+    }
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        applyState(btn.dataset.state);
+      });
+    });
+
+    // ── Scroll-reveal animation ──
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.recipe-card, .integration-card, .dx-code, .dx-features').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(24px)';
+      el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+      observer.observe(el);
+    });
+  </script>
+</body>
+</html>
